@@ -123,5 +123,10 @@
   var socialBgSection=stack.querySelector('[data-social-section]'); if(socialBgSection){try{var socialBackgrounds=JSON.parse(socialBgSection.getAttribute('data-backgrounds')||'[]'); var socialThumbs=JSON.parse(socialBgSection.getAttribute('data-thumbs')||'[]'); if(socialBackgrounds.length){var socialImg=socialBgSection.querySelector('[data-social-bg]'); var socialIdx=Math.floor(Math.random()*socialBackgrounds.length); var socialBg=socialBackgrounds[socialIdx]||''; if(socialBackgrounds.length>1){var guard=0; while(socialBg===homeBg&&guard<8){socialIdx=Math.floor(Math.random()*socialBackgrounds.length); socialBg=socialBackgrounds[socialIdx]||''; guard++}} stack.setAttribute('data-social-thumb',socialThumbs[socialIdx]||''); if(socialImg)socialImg.src=socialBg}}catch(e){}}
   var quote=document.getElementById('hitokoto'); if(quote&&quote.dataset.quoteEndpoint){fetch(quote.dataset.quoteEndpoint).then(function(r){return r.json()}).then(function(data){quote.textContent=data.hitokoto||''}).catch(function(){quote.textContent=''})}
   var social=stack.querySelector('[data-social-section]'); if(social&&'IntersectionObserver'in window){var socialObserver=new IntersectionObserver(function(entries){if(!entries[0]||!entries[0].isIntersecting)return; social.querySelectorAll('[data-count-to]').forEach(function(el){var target=Number(el.getAttribute('data-count-to')||0);var start=performance.now();function tick(now){var p=Math.min((now-start)/800,1);var eased=1-Math.pow(1-p,3);el.textContent=String(Math.round(eased*target));if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}); socialObserver.disconnect()}, {root:stack,threshold:.3}); socialObserver.observe(social)}
-  setActive((location.hash||'#home').slice(1));
+  // A URL fragment can be present even when WebKit has not scrolled the snap container.
+  var initialSection=sections.find(function(section){return '#'+section.id===location.hash});
+  if(initialSection&&initialSection.id!==firstId){
+    stack.scrollTo({top:stack.scrollTop+initialSection.getBoundingClientRect().top-stack.getBoundingClientRect().top,behavior:'instant'});
+  }
+  setActive(initialSection?initialSection.id:firstId);
 })();
