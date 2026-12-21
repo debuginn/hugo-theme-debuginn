@@ -1,0 +1,104 @@
+document.querySelectorAll('.xy-rail').forEach(mount);
+const standalone=document.querySelector('html.xy-page body > .xy-gallery');
+const ua=navigator.userAgent;
+if(standalone&&/iPhone/.test(ua)&&/Version\/[\d.]+.*Safari\//.test(ua)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&new URLSearchParams(location.search).get('safariBleed')!=='0'){
+  standalone.classList.add('xy-native-bleed');
+  document.querySelector('meta[name="theme-color"]')?.remove();
+  const align=()=>requestAnimationFrame(()=>window.scrollTo(0,standalone.offsetTop));
+  if(document.readyState==='complete')align();else window.addEventListener('load',align,{once:true});
+  window.addEventListener('pageshow',e=>{if(e.persisted)align()});
+}
+
+function mount(rail){
+  const cards=[...rail.children],count=cards.length;
+  const phone=matchMedia('(max-width:740px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const poses=[[0,0,0,1],[-24,0,-9,.96],[25,1,8,.94],[-9,-17,3,.94]];
+  const tilts=[-5,3,-4,4,-3],offsets=[-5,10,-9,8,-3];
+  let index=0,press=null,suppressClick=false,flight;
+  const css=(el,vars)=>Object.entries(vars).forEach(([k,v])=>el.style.setProperty(`--${k}`,v));
+  cards.forEach((c,i)=>css(c,{order:i,tilt:`${tilts[i%5]}deg`,dy:`${offsets[i%5]}px`}));
+
+  function layout(){
+    const width=cards.reduce((sum,c)=>sum+c.offsetWidth,0)+(count-1)*parseFloat(getComputedStyle(rail).columnGap);
+    rail.classList.toggle('xy-fits',!phone.matches&&count<=3&&width+100<=rail.clientWidth);
+  }
+  function draw(){
+    for(const [i,c] of cards.entries()){
+      const p=(i-index+count)%count;
+      const [x,y,angle,scale]=poses[Math.min(p,3)];
+      css(c,{x:`${x}px`,y:`${y}px`,angle:`${angle}deg`,scale,layer:10-p,shown:p<4?1:0});
+      c.classList.toggle('xy-front',p===0);
+      if(phone.matches&&p!==0){c.tabIndex=-1;c.setAttribute('aria-hidden','true')}
+      else{c.removeAttribute('tabindex');c.removeAttribute('aria-hidden')}
+    }
+    rail.dataset.active=String(index+1);
+  }
+  function shift(dir,dx=0){
+    if(count<2)return;
+    const old=cards[index],focused=document.activeElement===old;
+    flight?.cancel();index=(index+dir+count)%count;draw();
+    if(focused)cards[index].focus({preventScroll:true});
+    if(reduce.matches||!old.animate)return;
+    const p=(cards.indexOf(old)-index+count)%count,[x,y,a,s]=poses[Math.min(p,3)];
+    flight=old.animate([
+      {transform:`translate(-50%,-50%) translateX(${dx}px) rotate(${dx/18}deg)`,zIndex:20,opacity:1},
+      {transform:`translate(-50%,-50%) translateX(${-dir*155}px) rotate(${-dir*19}deg)`,zIndex:20,opacity:.35,offset:.50},
+      {transform:`translate(-50%,-50%) translate(${x}px,${y}px) rotate(${a}deg) scale(${s})`,zIndex:10-p,opacity:p<4?1:0}
+    ],{duration:380,easing:'cubic-bezier(.22,.68,.28,1)'});
+  }
+  function pressStart(e){
+    if(!e.isPrimary||e.button!==0)return;
+    suppressClick=false;
+    if(phone.matches?count<2:(e.pointerType==='touch'||rail.scrollWidth<=rail.clientWidth))return;
+    flight?.cancel();press={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,dx:0,drag:false};
+  }
+  function move(e){
+    if(!press||e.pointerId!==press.id)return;
+    const x=e.clientX-press.x,y=e.clientY-press.y;
+    if(!press.drag){
+      if(Math.abs(y)>10&&Math.abs(y)>Math.abs(x)){press=null;return}
+      if(Math.abs(x)<9)return;
+      press.drag=true;rail.setPointerCapture(e.pointerId);rail.classList.add('xy-dragging');
+    }
+    press.dx=Math.max(-165,Math.min(165,x));
+    if(!phone.matches)rail.scrollLeft=press.left-x;
+    else if(!reduce.matches)css(rail,{flick:`${press.dx}px`,'flick-angle':`${press.dx/18}deg`});
+  }
+  function end(e){
+    if(e.type==='lostpointercapture'&&e.target!==rail)return;
+    if(!press||e.pointerId!==press.id)return;
+    const {dx,drag}=press;press=null;
+    rail.classList.remove('xy-dragging');rail.style.removeProperty('--flick');rail.style.removeProperty('--flick-angle');
+    suppressClick=drag;
+    if(phone.matches&&drag&&e.type==='pointerup'&&Math.abs(dx)>=42)shift(dx<0?1:-1,reduce.matches?0:dx);
+  }
+  rail.addEventListener('pointerdown',pressStart);rail.addEventListener('pointermove',move);
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(event,end);
+  rail.addEventListener('dragstart',e=>e.preventDefault());
+  rail.addEventListener('click',e=>{if(suppressClick&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true);
+  rail.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    if(count<2)return;
+    e.preventDefault();const dir=e.key==='ArrowRight'?1:-1;
+    if(phone.matches)shift(dir);
+    else rail.scrollBy({left:dir*(cards[1].offsetLeft-cards[0].offsetLeft),behavior:reduce.matches?'auto':'smooth'});
+  });
+  phone.addEventListener('change',()=>{flight?.cancel();rail.scrollLeft=0;layout();draw()});
+  new ResizeObserver(layout).observe(rail);layout();draw();loadPosters(cards);
+}
+
+async function loadPosters(cards){
+  for(const card of cards){
+    card.classList.replace('xy-pending','xy-loading');
+    const img=new Image();img.alt='';img.draggable=false;img.decoding='async';
+    let timer;
+    try{
+      await Promise.race([
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('poster timeout')),6500)}),
+        (async()=>{img.src=card.dataset.poster;await img.decode()})()
+      ]);
+      card.append(img);requestAnimationFrame(()=>card.classList.replace('xy-loading','xy-ready'));
+    }catch{img.removeAttribute('src');card.classList.replace('xy-loading','xy-unavailable')}
+    finally{clearTimeout(timer)}
+  }
+}

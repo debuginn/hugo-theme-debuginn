@@ -85,6 +85,32 @@
     }
   }
   document.addEventListener('debuginn:themechange',function(){if(activeId)setActive(activeId)});
+  var sectionScrollTimer=0;
+  function sectionOffset(section){return stack.scrollTop+section.getBoundingClientRect().top-stack.getBoundingClientRect().top}
+  function sectionAtHash(){return sections.find(function(section){return '#'+section.id===location.hash})}
+  function syncSettledSection(){
+    var top=stack.scrollTop;
+    var section=sections.find(function(s){return Math.abs(sectionOffset(s)-top)<=2});
+    if(!section)return;
+    if(activeId!==section.id)setActive(section.id);
+    if(sectionAtHash()===section)return;
+    // Preserve an anchor inside the visible section, but do not retain a stale one after scrolling away.
+    var anchor=location.hash&&document.getElementById(location.hash.slice(1));
+    if(anchor&&section.contains(anchor))return;
+    var hash=section.id===firstId?'':'#'+section.id;
+    if(location.hash!==hash)history.replaceState(history.state,'',hash||location.pathname+location.search);
+  }
+  stack.addEventListener('scroll',function(){
+    clearTimeout(sectionScrollTimer);
+    sectionScrollTimer=setTimeout(syncSettledSection,180);
+  },{passive:true});
+  window.addEventListener('popstate',function(){
+    clearTimeout(sectionScrollTimer);
+    var target=sectionAtHash()||(!location.hash&&sections[0]);
+    if(!target)return;
+    stack.scrollTo({top:sectionOffset(target),behavior:'instant'});
+    setActive(target.id);
+  });
   // Explicit scrolling avoids WebKit fragment navigation missing early snap panels.
   stack.querySelectorAll('a[data-section-dot]').forEach(function(link){
     link.addEventListener('click',function(event){

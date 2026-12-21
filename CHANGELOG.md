@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.6.0
+
+### Added
+- Opt-in three-project homepage, with same-document reveals, per-appearance snapshots and an optional logo-wall closing screen.
+- Configurable Xianyu gallery as a standard section, project module or standalone page.
+
+### Fixed
+- Keep the address fragment synchronized with the section reached by ordinary scrolling without adding history entries.
+
 ## v1.5.9
 
 ### Changed

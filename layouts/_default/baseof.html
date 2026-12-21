@@ -1,6 +1,20 @@
 {{- $cfg := partial "functions/site-config.html" . -}}
+{{- $portal := hugo.Data.portal | default dict -}}
+{{- if and .IsHome $cfg -}}
+  {{- with where ($cfg.sections | default slice) "type" "project-home" -}}
+    {{- $first := index $cfg.sections 0 -}}
+    {{- if or (ne (len .) 1) (ne $first.type "project-home") (ne $first.id "home") -}}
+      {{- errorf "project-home must appear once, first in sections, with id home" -}}
+    {{- end -}}
+    {{- $portal = merge ($cfg.projectHome | default dict) (dict "enabled" true "modules" (after 1 $cfg.sections)) -}}
+  {{- end -}}
+{{- end -}}
+{{- if and .IsHome $portal.enabled -}}
+  {{- partial "modules/portal.html" (dict "page" . "config" $portal "siteConfig" $cfg) -}}
+{{- else -}}
 <!doctype html>
 <html lang="{{ default site.Language.Lang $cfg.site.lang }}">
   <head>{{ partial "head.html" . }}</head>
   <body>{{ block "main" . }}{{ end }}{{ partial "scripts.html" . }}</body>
 </html>
+{{- end -}}

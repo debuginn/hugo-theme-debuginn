@@ -1,0 +1,65 @@
+.xy-gallery,.xy-gallery *{box-sizing:border-box}html.xy-page{background:#f6f3ec}html.xy-page body{margin:0;color:#332b1c;font:15px system-ui,sans-serif}
+.page-screen-xianyu>.xy-gallery{height:100%;min-height:100%}
+@media(max-width:768px){.page-screen-xianyu{padding-bottom:0}.page-screen-xianyu>.xy-gallery{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.xy-gallery{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 18% 39%,#fff0b6,transparent 42%),radial-gradient(ellipse at 91% 85%,#e4eae0,transparent 55%),#f6f3ec}
+.xy-fish-field{position:absolute;inset:0;width:100%;height:100%;color:#b78e3f;opacity:.27;z-index:-1;pointer-events:none}
+.xy-brand{position:absolute;left:clamp(20px,5.1vw,102px);top:50%;width:clamp(145px,17vw,260px);transform:translateY(-50%) rotate(-7deg);pointer-events:none}
+.xy-brand img{display:block;width:41%;margin-left:13%;opacity:.4}
+.xy-brand svg{display:block;width:100%;color:#b78e3f;opacity:.16}
+.xy-stage{min-width:0;--card:clamp(185px,min(19vw,28.5vh),275px);--card:clamp(185px,min(19vw,28.5svh),275px)}
+.xy-rail{position:relative;display:flex;align-items:center;gap:clamp(26px,3vw,46px);height:100vh;height:100svh;min-height:490px;padding-inline:clamp(145px,25vw,365px) max(48px,env(safe-area-inset-right));overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline-start:clamp(145px,25vw,365px);user-select:none}
+.xy-rail::-webkit-scrollbar{display:none}
+.xy-rail.xy-fits{justify-content:center;padding-inline:28px;scroll-padding-inline-start:28px}
+.xy-rail:focus-visible,.xy-card:focus-visible{outline:2px solid #886927;outline-offset:-4px}
+.xy-card{position:relative;display:block;flex:0 0 var(--card);width:var(--card);aspect-ratio:1290/2398;overflow:hidden;border-radius:18px;scroll-snap-align:start;box-shadow:0 20px 40px #44361e30,0 2px 6px #44361e14;isolation:isolate;-webkit-user-drag:none}
+.xy-card img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .22s}
+.xy-card.xy-ready img{opacity:1}
+.xy-paper{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:radial-gradient(ellipse at 35% 20%,#fff9e8,#eee5d1);box-shadow:inset 0 0 0 1px var(--xy-paper-edge,#8c703c24);pointer-events:none;transition:opacity .22s}
+.xy-paper svg{width:25%;color:#a28247;opacity:.45}
+.xy-ready .xy-paper{opacity:0}
+.xy-loading .xy-paper:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 27%,#fffaf0b0 49%,transparent 72%);animation:xy-light 1.45s ease-in-out infinite}
+.xy-unavailable .xy-paper{background:#ebe6dc}
+.xy-empty{text-align:center;margin:auto;align-self:center}
+@keyframes xy-light{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes xy-arrive{from{opacity:0;translate:24px 14px}to{opacity:1;translate:0 0}}
+@media(min-width:741px){.xy-card{transform:translateY(var(--dy,0px)) rotate(var(--tilt,0deg));animation:xy-arrive .65s cubic-bezier(.2,.68,.3,1) both;animation-delay:calc(var(--order,0) * 70ms);transition:transform .36s,box-shadow .3s}
+.xy-rail:not(.xy-dragging) .xy-card:hover{transform:translateY(calc(var(--dy,0px) - 10px)) rotate(0deg)}
+.xy-rail.xy-dragging{scroll-snap-type:none;cursor:grabbing}
+.xy-rail.xy-dragging .xy-card{cursor:grabbing}
+.xy-gallery:has(.xy-fits) .xy-brand{left:clamp(18px,3.8vw,72px);opacity:.76}}
+@media(max-width:740px){.xy-gallery{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);grid-template-rows:auto auto;align-content:center;justify-items:center;padding-block:max(18px,var(--safe-top)) max(18px,var(--safe-bottom));background:radial-gradient(ellipse at 7% 18%,#fff1c3,transparent 57%),radial-gradient(ellipse at 94% 86%,#e2e9dd,transparent 58%),#f6f3ec}
+.xy-brand{position:static;width:61px;transform:none;margin:0 0 13px}
+.xy-brand img{width:100%;margin:0;opacity:.75}
+.xy-brand svg{display:none}
+.xy-stage{width:100%;--card:min(71vw,calc((100vh - 148px)*.538),355px);--card:min(71vw,calc((100svh - 148px - var(--safe-top) - var(--safe-bottom))*.538),355px)}
+.xy-rail,.xy-rail.xy-fits{display:block;height:calc(var(--card)*2398/1290 + 62px);min-height:0;overflow:hidden;padding:0;touch-action:pan-y;scroll-snap-type:none;isolation:isolate}
+.xy-rail .xy-card{position:absolute;left:50%;top:50%;opacity:var(--shown,0);z-index:var(--layer,0);transform:translate(-50%,-50%) translate(var(--x,0px),var(--y,0px)) rotate(var(--angle,0deg)) scale(var(--scale,1));transition:transform .35s cubic-bezier(.22,.78,.27,1),opacity .25s;pointer-events:none}
+.xy-rail .xy-front{pointer-events:auto;transform:translate(-50%,-50%) translateX(var(--flick,0px)) rotate(var(--flick-angle,0deg))}
+.xy-rail.xy-dragging .xy-front{transition:none}
+.xy-rail,.xy-rail.xy-fits{overflow:visible}}
+@media(max-width:740px){html.xy-page{--gallery-bg:radial-gradient(ellipse at 7% 18%,#fff1c3,transparent 57%),radial-gradient(ellipse at 94% 86%,#e2e9dd,transparent 58%),#f6f3ec;background:var(--gallery-bg);background-attachment:fixed}
+.xy-gallery{background:none;min-height:100dvh}
+.xy-gallery.xy-native-bleed{min-height:100dvh;overflow:clip}html.xy-page body:has(.xy-native-bleed){--bleed-top:88px;--bleed-bottom:150px;padding-block:var(--bleed-top) var(--bleed-bottom);background:var(--gallery-bg)}html.xy-page body:has(.xy-native-bleed) .xy-gallery{position:sticky;top:0;background:linear-gradient(to bottom,transparent 78%,#f6f3ec 99%)}html.xy-page body:has(.xy-native-bleed) .xy-gallery .xy-fish-field{clip-path:inset(0)}}
+@media(max-width:360px){.xy-stage{--card:min(66vw,calc((100svh - 148px - var(--safe-top) - var(--safe-bottom))*.538))}}
+@media(prefers-reduced-motion:reduce){.xy-card,.xy-paper,.xy-card img{animation:none!important;transition:none!important}
+.xy-loading .xy-paper:after{content:none}
+.xy-rail:not(.xy-dragging) .xy-card:hover{transform:translateY(var(--dy,0px)) rotate(var(--tilt,0deg))}}
+@media(max-width:740px) and (prefers-reduced-motion:reduce){.xy-rail:not(.xy-dragging) .xy-card:hover{transform:translate(-50%,-50%) translate(var(--x,0px),var(--y,0px)) rotate(var(--angle,0deg)) scale(var(--scale,1))}}
+
+:root[data-theme=dark]{--xy-dark-bg:radial-gradient(ellipse at 18% 39%,#453321,transparent 56%),radial-gradient(ellipse at 91% 85%,#293332,transparent 60%),#201b17}
+:root[data-theme=dark].xy-page{--gallery-bg:var(--xy-dark-bg);background-color:#201b17;color-scheme:dark}
+:root[data-theme=dark] .xy-gallery{background:var(--xy-dark-bg);color:#f5e9d3}
+:root[data-theme=dark] .xy-fish-field,:root[data-theme=dark] .xy-brand svg{color:#e4bd69}
+/* The logo ink is near-black; recolor its silhouette rather than boosting brightness. */
+:root[data-theme=dark] .xy-brand img{opacity:.94;filter:brightness(0) invert(.86) sepia(.28) saturate(1.55)}
+:root[data-theme=dark] .xy-rail:focus-visible,:root[data-theme=dark] .xy-card:focus-visible{outline-color:#efca80}
+:root[data-theme=dark] .xy-card{box-shadow:0 20px 40px #0007,0 2px 7px #0006;outline-offset:2px}
+:root[data-theme=dark] .xy-card.xy-ready::after{content:'';position:absolute;inset:0;z-index:1;background:#33363c;opacity:.28;pointer-events:none;transition:opacity .24s ease}
+:root[data-theme=dark] .xy-card.xy-ready:focus-visible::after{opacity:0}
+@media(hover:hover) and (pointer:fine){:root[data-theme=dark] .xy-rail:not(.xy-dragging) .xy-card.xy-ready:hover::after{opacity:0}}
+@media(prefers-reduced-motion:reduce){:root[data-theme=dark] .xy-card.xy-ready::after{transition:none}}
+:root[data-theme=dark] .xy-paper{--xy-paper-edge:#d1aa6533;background:radial-gradient(ellipse at 35% 20%,#4b3927,#2e261f)}
+:root[data-theme=dark] .xy-paper svg{color:#e4bd69;opacity:.68}
+:root[data-theme=dark] .xy-loading .xy-paper:after{background:linear-gradient(105deg,transparent 27%,#dbb97c37 49%,transparent 72%)}
+:root[data-theme=dark] .xy-unavailable .xy-paper{background:#352c25}
+@media(max-width:740px){html.xy-page[data-theme=dark] .xy-gallery{background:none}html.xy-page[data-theme=dark] body:has(.xy-native-bleed) .xy-gallery{background:linear-gradient(to bottom,transparent 78%,#201b17 99%)}}

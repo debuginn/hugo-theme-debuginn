@@ -1,0 +1,63 @@
+{{- $cfg := .config -}}
+{{- $siteConfig := .siteConfig | default dict -}}
+{{- if ne (len ($cfg.modules | default slice)) 3 -}}{{ errorf "portal: configure exactly three ordered modules" }}{{- end -}}
+{{- $ids := slice "home" -}}
+{{- range $cfg.modules -}}
+  {{- if or (not .id) (not (findRE `^[a-z][a-z0-9-]*$` (.id | default ""))) (in $ids .id) -}}{{ errorf "portal: expected a unique section ID, got %q" .id }}{{- end -}}
+  {{- $ids = $ids | append .id -}}
+{{- end -}}
+{{- $css := resources.Get "css/modules/portal.css" | minify | fingerprint -}}
+{{- $js := resources.Get "js/modules/portal.js" | minify | fingerprint -}}
+{{- $appearance := resources.Get "js/appearance.js" | minify -}}
+{{- $xycss := resources.Get "css/modules/xianyu.css" | minify | fingerprint -}}
+{{- $xyjs := resources.Get "js/modules/xianyu.js" | minify | fingerprint -}}
+{{- with $cfg.closing }}{{ if in $ids "closing" }}{{ errorf "portal: closing is reserved when a closing screen is configured" }}{{ end }}{{ end -}}
+<!doctype html>
+<html lang="{{ .page.Site.Language.Lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{ $cfg.title }}</title>
+{{ with $cfg.favicon }}<link rel="icon" href="{{ . | relURL }}">{{ end }}
+<script>{{ $appearance.Content | safeJS }}</script>
+{{- range $cfg.styles }}<link rel="stylesheet" href="{{ . | relURL }}">{{ end }}
+<link rel="stylesheet" href="{{ $xycss.RelPermalink }}">
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{ with $cfg.closing }}{{ $closingCSS := resources.Get "css/modules/portal-closing.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ $closingCSS.RelPermalink }}">{{ end }}
+<script src="{{ $xyjs.RelPermalink }}" type="module"></script><script src="{{ $js.RelPermalink }}" defer></script>
+</head>
+<body class="portal-page">
+<main class="portal-stack" aria-label="项目页面">
+<section id="home" class="portal-screen split" aria-label="三个项目的全屏入口">
+<div class="panes">
+{{- range $cfg.modules }}
+<a class="pane" href="#{{ .id }}" aria-label="{{ .name }}" style="--bg:{{ .background | default "#14211d" | safeCSS }}" data-focus-x="{{ .focusX | default 720 }}" data-focus-y="{{ .focusY | default 420 }}" data-focus-mobile-y="{{ .focusMobileY | default 420 }}"{{ with .previewScale }} data-preview-scale="{{ . }}"{{ end }}{{ with .previewMobileScale }} data-preview-mobile-scale="{{ . }}"{{ end }}><img class="scene{{ if .imageDark }} scene-light{{ end }}" src="{{ .image | relURL }}" alt="">{{ with .imageDark }}<img class="scene scene-dark" src="{{ . | relURL }}" alt="">{{ end }}</a>
+{{- end }}
+</div>
+<div class="brand"><img alt="{{ $cfg.logoAlt | default "" }}" src="{{ $cfg.logo | relURL }}"><h1 lang="{{ $cfg.titleLang | default "ja" }}">{{ $cfg.title }}</h1></div>
+<svg aria-hidden="true" class="cuts"><line></line><line></line></svg>
+</section>
+{{- range $cfg.modules }}
+<section id="{{ .id }}" class="portal-screen portal-module" tabindex="-1" aria-label="{{ .name }}">
+  {{- if or (eq .type "xianyu") (eq .layout "xianyu") -}}
+    {{- partial "modules/xianyu.html" (dict "config" (.gallery | default ($siteConfig.xianyu | default hugo.Data.xianyu))) -}}
+  {{- else if .partial -}}
+    {{- partial .partial (dict "page" $.page "module" .) -}}
+  {{- else -}}
+    {{- errorf "portal: module %q requires a section layout or partial" .id -}}
+  {{- end -}}
+</section>
+{{- end }}
+{{ with $cfg.closing }}{{ partial "modules/portal-closing.html" . }}{{ end }}
+</main>
+<div aria-hidden="true" class="expander" hidden><svg aria-hidden="true" class="edge-glow"><line></line><line></line></svg></div>
+{{- $first := index $cfg.modules 0 }}
+<a class="portal-next" href="#{{ $first.id }}" aria-label="下一页：{{ $first.name }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 8.9a1 1 0 0 1 1.42 0L12 12.88l3.98-3.98a1 1 0 1 1 1.42 1.42l-4.69 4.69a1 1 0 0 1-1.42 0L6.6 10.32a1 1 0 0 1 0-1.42Z"/></svg></a>
+<nav aria-label="项目导航" class="section-rail">
+<a aria-current="location" aria-label="首页" class="section-rail-link is-active portal-home" href="#home" style="--section-accent:#32634f"><span aria-hidden="true" class="section-rail-icon">{{ partial "section-nav-icon.html" "home" }}</span><span aria-hidden="true" class="section-rail-tooltip">首页</span></a>
+{{- range $i, $module := $cfg.modules }}
+<a class="section-rail-link" href="#{{ $module.id }}" data-rail="{{ $i }}" aria-label="{{ $module.name }}" style="--section-accent:{{ $module.accent | default "#32634f" | safeCSS }}"><span class="section-rail-icon" aria-hidden="true">{{ partial "section-nav-icon.html" $module.icon }}</span><span class="section-rail-tooltip" aria-hidden="true">{{ $module.name }}</span></a>
+{{- end }}
+{{ with $cfg.closing }}<a class="section-rail-link portal-closing-link" href="#closing" data-rail="closing" aria-label="品牌墙" style="--section-accent:#548ab4"><span class="section-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="6" rx="1.4"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.4"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.4"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.4"/></svg></span></a>{{ end }}
+{{ partial "appearance-control.html" .page }}
+</nav>
+</body></html>

@@ -1,0 +1,19 @@
+{{- $site := partial "functions/site-config.html" . -}}
+{{- $cfg := .Params.xianyu | default ($site.xianyu | default hugo.Data.xianyu) -}}
+{{- $css := resources.Get "css/modules/xianyu.css" | minify | fingerprint -}}
+{{- $js := resources.Get "js/modules/xianyu.js" | minify | fingerprint -}}
+{{- $appearance := resources.Get "js/appearance.js" | minify -}}
+<!doctype html>
+<html class="xy-page" lang="{{ .Site.Language.Lang | default "zh-CN" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201b17" media="(prefers-color-scheme: dark)">
+  <title>{{ $cfg.title | default .Title | default "闲鱼小铺" }}</title>
+  <script>{{ $appearance.Content | safeJS }}</script>
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <script type="module" src="{{ $js.RelPermalink }}"></script>
+</head>
+<body>{{ partial "modules/xianyu.html" (dict "config" $cfg) }}</body>
+</html>
