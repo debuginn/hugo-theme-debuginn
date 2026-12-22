@@ -81,13 +81,18 @@ function mount(rail){
     if(count<2)return;
     e.preventDefault();const dir=e.key==='ArrowRight'?1:-1;
     if(phone.matches)shift(dir);
-    else rail.scrollBy({left:dir*(cards[1].offsetLeft-cards[0].offsetLeft),behavior:reduce.matches?'auto':'smooth'});
+    else if(!rail.classList.contains('xy-fits')){
+      const origin=cards[0].offsetLeft,left=rail.scrollLeft;
+      const positions=cards.map(card=>card.offsetLeft-origin);
+      const next=dir>0?positions.find(x=>x>left+2):positions.findLast(x=>x<left-2);
+      rail.scrollTo({left:next??(dir>0?rail.scrollWidth:0),behavior:reduce.matches?'auto':'smooth'});
+    }
   });
   phone.addEventListener('change',()=>{flight?.cancel();rail.scrollLeft=0;layout();draw()});
-  new ResizeObserver(layout).observe(rail);layout();draw();loadPosters(cards);
+  new ResizeObserver(layout).observe(rail);layout();draw();loadPosters(cards,layout);
 }
 
-async function loadPosters(cards){
+async function loadPosters(cards,layout){
   for(const card of cards){
     card.classList.replace('xy-pending','xy-loading');
     const img=new Image();img.alt='';img.draggable=false;img.decoding='async';
@@ -97,7 +102,8 @@ async function loadPosters(cards){
         new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('poster timeout')),6500)}),
         (async()=>{img.src=card.dataset.poster;await img.decode()})()
       ]);
-      card.append(img);requestAnimationFrame(()=>card.classList.replace('xy-loading','xy-ready'));
+      card.style.setProperty('--poster-ratio',img.naturalWidth/img.naturalHeight);
+      card.append(img);requestAnimationFrame(()=>{card.classList.replace('xy-loading','xy-ready');layout()});
     }catch{img.removeAttribute('src');card.classList.replace('xy-loading','xy-unavailable')}
     finally{clearTimeout(timer)}
   }
