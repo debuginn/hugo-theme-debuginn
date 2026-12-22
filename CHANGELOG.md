@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.3
+
+### Fixed
+- Honor the configured Google tag on portal homepages.
+
 ## v1.6.2
 
 ### Added

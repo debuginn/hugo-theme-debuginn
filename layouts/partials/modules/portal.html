@@ -60,4 +60,5 @@
 {{ with $cfg.closing }}<a class="section-rail-link portal-closing-link" href="#closing" data-rail="closing" aria-label="品牌墙" style="--section-accent:#548ab4"><span class="section-rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="6" rx="1.4"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.4"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.4"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.4"/></svg></span></a>{{ end }}
 {{ partial "appearance-control.html" .page }}
 </nav>
+{{- partial "google-tag.html" ($siteConfig.site.analytics.googleTagId) -}}
 </body></html>
