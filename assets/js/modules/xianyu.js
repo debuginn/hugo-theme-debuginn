@@ -14,7 +14,8 @@ function mount(rail){
   const phone=matchMedia('(max-width:740px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const poses=[[0,0,0,1],[-24,0,-9,.96],[25,1,8,.94],[-9,-17,3,.94]];
   const tilts=[-5,3,-4,4,-3],offsets=[-5,10,-9,8,-3];
-  let index=0,press=null,suppressClick=false,flight;
+  let index=0,press=null,touch=null,suppressClick=false,flight;
+  const inPortal=!!rail.closest('.portal-stack');
   const css=(el,vars)=>Object.entries(vars).forEach(([k,v])=>el.style.setProperty(`--${k}`,v));
   cards.forEach((c,i)=>css(c,{order:i,tilt:`${tilts[i%5]}deg`,dy:`${offsets[i%5]}px`}));
 
@@ -47,7 +48,7 @@ function mount(rail){
     ],{duration:380,easing:'cubic-bezier(.22,.68,.28,1)'});
   }
   function pressStart(e){
-    if(!e.isPrimary||e.button!==0)return;
+    if(!e.isPrimary||e.button!==0||(inPortal&&phone.matches&&e.pointerType==='touch'))return;
     suppressClick=false;
     if(phone.matches?count<2:(e.pointerType==='touch'||rail.scrollWidth<=rail.clientWidth))return;
     flight?.cancel();press={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,dx:0,drag:false};
@@ -68,9 +69,46 @@ function mount(rail){
     if(e.type==='lostpointercapture'&&e.target!==rail)return;
     if(!press||e.pointerId!==press.id)return;
     const {dx,drag}=press;press=null;
-    rail.classList.remove('xy-dragging');rail.style.removeProperty('--flick');rail.style.removeProperty('--flick-angle');
+    clearDrag();
     suppressClick=drag;
     if(phone.matches&&drag&&e.type==='pointerup'&&Math.abs(dx)>=42)shift(dx<0?1:-1,reduce.matches?0:dx);
+  }
+  function clearDrag(){
+    rail.classList.remove('xy-dragging');rail.style.removeProperty('--flick');rail.style.removeProperty('--flick-angle');
+  }
+  // Lock horizontal intent before native vertical snap scrolling takes over.
+  // A vertical gesture is left to the browser, including swipes on the card.
+  if(inPortal){
+    rail.addEventListener('touchstart',e=>{
+      if(!phone.matches||count<2)return;
+      if(e.touches.length!==1){if(touch){suppressClick=true;touch=null;clearDrag()}return}
+      const p=e.touches[0];suppressClick=false;
+      touch={id:p.identifier,x:p.clientX,y:p.clientY,dx:0,axis:null};
+    },{passive:true});
+    rail.addEventListener('touchmove',e=>{
+      if(!touch||e.touches.length!==1)return;
+      const p=e.touches[0];if(p.identifier!==touch.id)return;
+      const x=p.clientX-touch.x,y=p.clientY-touch.y,ax=Math.abs(x),ay=Math.abs(y);
+      if(!touch.axis){
+        if(Math.max(ax,ay)<6)return;
+        touch.axis=ax>=ay*.9&&e.cancelable?'x':'y';
+        if(touch.axis==='x'){flight?.cancel();rail.classList.add('xy-dragging')}
+      }
+      if(touch.axis!=='x')return;
+      if(!e.cancelable){touch.axis='y';clearDrag();return}
+      e.preventDefault();
+      touch.dx=Math.max(-165,Math.min(165,x));
+      if(!reduce.matches)css(rail,{flick:`${touch.dx}px`,'flick-angle':`${touch.dx/18}deg`});
+    },{passive:false});
+    function finishTouch(e){
+      if(!touch||![...e.changedTouches].some(p=>p.identifier===touch.id))return;
+      const {axis,dx}=touch;touch=null;
+      if(axis)suppressClick=true;
+      if(axis!=='x')return;
+      clearDrag();
+      if(e.type==='touchend'&&Math.abs(dx)>=42)shift(dx<0?1:-1,reduce.matches?0:dx);
+    }
+    for(const event of ['touchend','touchcancel'])rail.addEventListener(event,finishTouch,{passive:true});
   }
   rail.addEventListener('pointerdown',pressStart);rail.addEventListener('pointermove',move);
   for(const event of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(event,end);

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.4
+
+### Fixed
+- Keep diagonal card swipes in the mobile Xianyu gallery from triggering vertical portal navigation.
+
 ## v1.6.3
 
 ### Fixed
