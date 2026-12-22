@@ -183,3 +183,15 @@
 :root[data-theme=dark] .portal-module>.xy-gallery { background:var(--xy-dark-bg); }
 .portal-module .xy-card { animation:none; }
 @media(max-width:768px){.portal-page .section-rail-link,.portal-page .section-rail-link.is-active{height:50px}.portal-page .section-rail{gap:4px;padding:5px}.portal-module>.xy-gallery{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* Resting separators only; the reveal beams keep their existing treatment. */
+.portal-page .split .cuts line {
+  stroke: #e7e3d8;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: .25;
+}
+:root[data-theme=dark] .portal-page .split .cuts line {
+  stroke: #ccd4de;
+  opacity: .19;
+}

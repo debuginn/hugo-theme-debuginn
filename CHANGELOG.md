@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.6.2
+
+### Added
+- Open Xianyu posters in an accessible lightbox with a separate link to the listing.
+
+### Changed
+- Soften the portal’s resting diagonal separators in light and dark modes without changing the reveal.
+
 ## v1.6.1
 
 ### Fixed

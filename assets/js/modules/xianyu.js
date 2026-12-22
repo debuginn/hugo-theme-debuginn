@@ -108,3 +108,13 @@ async function loadPosters(cards,layout){
     finally{clearTimeout(timer)}
   }
 }
+
+(() => {
+ if(!document.querySelector('.xy-card')||typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+ const d=document.createElement('dialog');d.className='xy-lightbox';d.setAttribute('aria-labelledby','xy-lightbox-title');d.innerHTML=`<div class="xy-lightbox-shell"><div class="xy-lightbox-top"><span>闲鱼小铺 · 商品预览</span><button class="xy-lightbox-close" type="button" aria-label="关闭预览">×</button></div><img class="xy-lightbox-poster" alt=""><p class="xy-lightbox-poster-note" hidden>海报暂时无法加载</p><div class="xy-lightbox-bottom"><span class="xy-lightbox-title" id="xy-lightbox-title"></span><a class="xy-lightbox-link" target="_blank" rel="noopener noreferrer">去闲鱼查看 <span aria-hidden="true">↗</span></a></div></div>`;document.body.append(d);
+ const close=d.querySelector('button'),poster=d.querySelector('img'),title=d.querySelector('#xy-lightbox-title'),link=d.querySelector('a');let source,motion;
+ const note=d.querySelector('.xy-lightbox-poster-note');
+ poster.addEventListener('error',()=>{poster.hidden=true;note.hidden=false});
+ close.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{motion?.cancel();source?.focus({preventScroll:true})});
+ document.addEventListener('click',e=>{const c=e.target.closest('.xy-card');if(!c||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||d.open)return;e.preventDefault();source=c;const name=c.getAttribute('aria-label').replace(/^在闲鱼查看/,'');title.textContent=name;poster.alt=name+'商品海报';poster.hidden=false;note.hidden=true;poster.src=c.dataset.poster;link.href=c.href;d.showModal();close.focus({preventScroll:true});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)motion=d.querySelector('.xy-lightbox-shell').animate([{opacity:.3,transform:'scale(.965)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.75,.25,1)'});});
+})();
