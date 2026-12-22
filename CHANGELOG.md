@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.1
+
+### Fixed
+- Align loaded Xianyu posters to a common height with intrinsic widths, without stretching, cropping, or adding side padding. Keep loading and unavailable placeholders at the default size.
+- Navigate the desktop gallery by actual card offsets when cards have different widths.
+
 ## v1.6.0
 
 ### Added
