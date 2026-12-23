@@ -1,3 +1,11 @@
-{{- $cfg := hugo.Data.site -}}
+{{- /* Hugo 0.156 moved merged site data into hugo.Data. Only evaluate the
+      legacy accessor on older releases so modern Hugo never invokes it. */ -}}
+{{- $data := dict -}}
+{{- if ge hugo.Version "0.156.0" -}}
+  {{- $data = hugo.Data -}}
+{{- else -}}
+  {{- $data = site.Data -}}
+{{- end -}}
+{{- $cfg := index $data "site" -}}
 {{- if not $cfg -}}{{- $cfg = site.Params.debuginn -}}{{- end -}}
 {{- return $cfg -}}
