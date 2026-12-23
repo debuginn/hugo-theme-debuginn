@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.6
+
+- Open Xianyu listings directly on mobile. On desktop, decode posters before opening the lightbox and fade in without changing their width.
+
 ## v1.6.4
 
 ### Fixed
