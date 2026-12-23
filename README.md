@@ -22,6 +22,27 @@ theme = "hugo-theme-debuginn"
 
 The theme reads page data from `data/site.json` first, then `params.debuginn`.
 
+### Hugo compatibility
+
+The standalone theme supports Hugo 0.128.0 Extended and newer. It reads data
+via `hugo.Data` on Hugo 0.156.0 or later, and uses the older site data accessor
+only on earlier releases. This keeps the existing minimum version working
+while avoiding the removed API on recent Hugo versions.
+
+The public example and configuration/extension smoke tests have been verified
+with Hugo 0.128.0, 0.147.1, 0.156.0, 0.158.0 and 0.173.0. To rerun the checks with
+any locally available Hugo binary (Python 3, no private submodule required):
+
+```bash
+python3 scripts/check-hugo-compat.py /path/to/hugo-old /path/to/hugo-new
+```
+
+These checks cover the standalone theme, including its optional-extension
+placeholder and a synthetic extension hook. The actual FlyBay adapter and
+dependent site deployments have their own version requirements; test them
+separately with the pinned submodule initialized.
+
+
 Optional `site.buildCredit` and `site.themeCredit` values are rendered inline
 after the copyright text:
 
