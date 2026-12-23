@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Restore the advertised Hugo 0.128.0 minimum for standalone theme builds while using the new data API on Hugo 0.156.0 and later.
+- Add a reproducible compatibility check for the bundled example, configuration source and precedence, optional extension hook, and fingerprinted assets.
+
+### Verification
+- Standalone example and fixture builds on 0.128.0, 0.147.1, 0.156.0, 0.158.0 and 0.173.0. The private FlyBay adapter and downstream site deployments require separate verification.
+
+
 ## v1.5.9
 
 ### Changed

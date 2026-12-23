@@ -29,7 +29,7 @@ hugo server --themesDir ../..
 
 ## Configuration
 
-Create `data/site.json` in your Hugo site. The theme reads `site.Data.site` first and falls back to `params.debuginn`.
+Create `data/site.json` in your Hugo site. The theme reads this file first and falls back to `params.debuginn`. On Hugo 0.156.0 and newer it uses `hugo.Data`; older supported compilers use the legacy data accessor. The standalone example builds without the optional FlyBay adapter; initialize its submodule separately to exercise the real integration.
 
 See `exampleSite/data/site.json` for a complete working example.
 
