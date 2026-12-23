@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.5
+
+- Stabilize the Xianyu lightbox: wait for the poster to decode before opening and fade in without scaling. Keep the listing link available if the poster cannot load.
+
 ## v1.6.4
 
 ### Fixed
