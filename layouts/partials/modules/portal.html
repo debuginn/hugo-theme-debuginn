@@ -24,7 +24,6 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 {{ with $cfg.closing }}{{ $closingCSS := resources.Get "css/modules/portal-closing.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ $closingCSS.RelPermalink }}">{{ end }}
 <script src="{{ $xyjs.RelPermalink }}" type="module"></script><script src="{{ $js.RelPermalink }}" defer></script>
-
 </head>
 <body class="portal-page">
 <main class="portal-stack" aria-label="项目页面">
