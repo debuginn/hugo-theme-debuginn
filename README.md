@@ -2,9 +2,18 @@
 
 DebugInn Hugo Theme is the open-source Hugo theme extraction of debuginn.com. The theme owns the fullscreen shell, shared sections, and extension slots. Business modules such as FlyBay stay in their own repositories and are mounted as Git submodules.
 
-## Version
+## Release versioning
 
-Current release: **v1.5.1**. Theme versions are recorded by annotated Git tags.
+Future public releases use `YYYYMMDD` followed by the short Git commit ID, for
+example `20261226a1b2c3d`. The date is generated at release time, and the ID is
+from the exact checked-out revision. Run `scripts/release-version.sh` from the
+checkout to generate the version; create a new annotated tag for that commit
+only after checks pass. Existing tags remain valid and must not be moved.
+
+Hugo/Go module consumers can pin the exact commit (Go will resolve it to a
+valid pseudo-version). Existing semantic tags continue to resolve; the public
+release identifier does not replace Hugo's compatibility minimum or Go's
+module version syntax.
 
 ## Usage
 
