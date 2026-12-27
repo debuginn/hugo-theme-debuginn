@@ -1,0 +1,3 @@
+{{- $credit := . -}}
+{{ $credit.builderPrefix | default "Built with " }}<a href="{{ $credit.builderHref | default "https://gohugo.io/" }}" target="_blank" rel="noopener noreferrer">{{ $credit.builderLabel | default "Hugo" }}</a>, theme <a href="{{ $credit.themeHref | default "https://github.com/debuginn/hugo-theme-debuginn" }}" target="_blank" rel="noopener noreferrer">{{ $credit.themeLabel | default "Debuginn" }}</a>{{ with $credit.version }} {{ trim . " " }}{{ end }} designed by <a href="https://blog.debuginn.com/" target="_blank" rel="noopener noreferrer">Debuginn</a>.
+{{- "" -}}

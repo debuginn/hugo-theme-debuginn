@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.7
+
+- Standardize the Hugo footer credit, with linked theme and designer names, without changing the layout.
+
 ## v1.6.6
 
 - Open Xianyu listings directly on mobile. On desktop, decode posters before opening the lightbox and fade in without changing their width.
