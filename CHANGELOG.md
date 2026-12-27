@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.8
+
+- Standardize the Hugo footer credit, with linked theme and designer names, without changing the layout.
+
 ## v1.6.1
 
 ### Fixed
