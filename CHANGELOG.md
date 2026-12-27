@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.9
+
+- Restore smooth next-page navigation in Profile while honoring reduced-motion preferences and preserving browser history.
+
 ## v1.6.8
 
 - Standardize the Hugo footer credit, with linked theme and designer names, without changing the layout.

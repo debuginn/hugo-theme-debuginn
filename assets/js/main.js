@@ -111,6 +111,19 @@
     stack.scrollTo({top:sectionOffset(target),behavior:'instant'});
     setActive(target.id);
   });
+  // The next arrow is a real anchor, but native fragment jumps can skip the
+  // smooth transition inside the mandatory snap container.
+  if(down)down.addEventListener('click',function(event){
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    var hash=down.getAttribute('href');
+    var target=sections.find(function(section){return '#'+section.id===hash});
+    if(!target)return;
+    event.preventDefault();
+    clearTimeout(sectionScrollTimer);
+    if(location.hash!==hash)history.pushState(null,'',hash);
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stack.scrollTo({top:sectionOffset(target),behavior:reduced?'instant':'smooth'});
+  });
   // Explicit scrolling avoids WebKit fragment navigation missing early snap panels.
   stack.querySelectorAll('a[data-section-dot]').forEach(function(link){
     link.addEventListener('click',function(event){
