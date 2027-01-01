@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.11
+
+- Refresh the copyright year on page load, retaining the Hugo build year without JavaScript.
+
 ## v1.6.9
 
 - Restore smooth next-page navigation in Profile while honoring reduced-motion preferences and preserving browser history.
