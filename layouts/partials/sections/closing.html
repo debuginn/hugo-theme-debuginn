@@ -69,7 +69,7 @@
       {{- with $credit -}}
       <p class="closing-credit">{{ partial "theme-credit.html" . }}</p>
       {{- end -}}
-      <p class="closing-copyright">© {{ .cfg.site.copyrightStartYear }}-{{ now.Format "2006" }} <a href="{{ $credit.copyrightHref | default .cfg.site.url | default "/" }}">{{ $credit.copyrightLabel | default .cfg.site.title }}</a></p>
+      <p class="closing-copyright">© {{ .cfg.site.copyrightStartYear }}-{{ partial "copyright-year.html" . }} <a href="{{ $credit.copyrightHref | default .cfg.site.url | default "/" }}">{{ $credit.copyrightLabel | default .cfg.site.title }}</a></p>
     </div>
     <div class="closing-wordmark" data-closing-wordmark role="img" aria-label="{{ $wordmark }}">
       <span class="closing-wordmark-base" aria-hidden="true">{{ $wordmark }}</span>

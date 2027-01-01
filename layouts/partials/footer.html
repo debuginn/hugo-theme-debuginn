@@ -8,9 +8,9 @@
       {{- with .cfg.site.footerCredit -}}
         {{- $copyrightHref := or .copyrightHref $.cfg.site.url -}}
         {{- $copyrightLabel := or .copyrightLabel $.cfg.site.title -}}
-        {{ partial "theme-credit.html" . }} {{ .suffix }} © {{ $.cfg.site.copyrightStartYear }}-{{ now.Format "2006" }} <a href="{{ $copyrightHref }}">{{ $copyrightLabel }}</a>
+        {{ partial "theme-credit.html" . }} {{ .suffix }} © {{ $.cfg.site.copyrightStartYear }}-{{ partial "copyright-year.html" . }} <a href="{{ $copyrightHref }}">{{ $copyrightLabel }}</a>
       {{- else -}}
-        © {{ $.cfg.site.copyrightStartYear }}-{{ now.Format "2006" }} <a href="{{ $.cfg.site.url }}">{{ $.cfg.site.title }}</a>
+        © {{ $.cfg.site.copyrightStartYear }}-{{ partial "copyright-year.html" . }} <a href="{{ $.cfg.site.url }}">{{ $.cfg.site.title }}</a>
         {{- with $.cfg.site.buildCredit }}<span class="footer-link-separator" aria-hidden="true"> · </span>{{ .prefix }}<a href="{{ .href }}" target="_blank" rel="noreferrer">{{ .label }}</a>{{ .suffix }}{{ end }}
         {{- with $.cfg.site.themeCredit }}<span class="footer-link-separator" aria-hidden="true"> · </span>{{ .prefix }}<a href="{{ .href }}" target="_blank" rel="noreferrer">{{ .label }}</a>{{ .byPrefix }}<a href="{{ .byHref }}" target="_blank" rel="noreferrer">{{ .byLabel }}</a>{{ .suffix }}{{ end }}
       {{- end }}
