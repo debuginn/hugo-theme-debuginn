@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.10
+
+- Refresh the copyright year on page load, retaining the Hugo build year without JavaScript.
+
 ## v1.6.7
 
 - Standardize the Hugo footer credit, with linked theme and designer names, without changing the layout.
